@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaxy - Between What Is and What Could Be</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Iowan Old Style', 'Palatino', 'Book Antiqua', serif;
+            background: linear-gradient(to bottom, #0a0806 0%, #1a1410 50%, #0a0806 100%);
+            color: #e8dcc8;
+            line-height: 1.8;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Subtle animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(139, 110, 75, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(180, 140, 90, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 4rem 0 3rem;
+            border-bottom: 1px solid rgba(139, 110, 75, 0.2);
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        header::after {
+            content: '◆';
+            position: absolute;
+            bottom: -0.7rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0a0806;
+            padding: 0 1rem;
+            color: #8b6e4b;
+            font-size: 0.8rem;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 0.5rem;
+            color: #f5e6d3;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(245, 230, 211, 0.1);
+        }
+
+        .tagline {
+            font-size: 1rem;
+            color: #b8a080;
+            font-style: italic;
+            letter-spacing: 0.15rem;
+            line-height: 1.6;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.3rem;
+            justify-content: center;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: #b8a080;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            letter-spacing: 0.08rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4b896, transparent);
+            transform: translateX(-50%);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-btn:hover::before, .nav-btn.active::before {
+            width: 100%;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: #f5e6d3;
+        }
+
+        .section {
+            display: none;
+            animation: fadeInUp 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        .practice-card {
+            background: linear-gradient(135deg, rgba(34, 28, 20, 0.6) 0%, rgba(34, 28, 20, 0.4) 100%);
+            border: 1px solid rgba(139, 110, 75, 0.2);
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .practice-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 184, 150, 0.3), transparent);
+        }
+
+        .practice-card:hover {
+            border-color: rgba(139, 110, 75, 0.4);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .practice-title {
+            font-size: 1.6rem;
+            color: #f5e6d3;
+            margin-bottom: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 0.05rem;
+        }
+
+        .practice-domain {
+            font-size: 0.75rem;
+            color: #b8a080;
+            text-transform: uppercase;
+            letter-spacing: 0.15rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .practice-instruction {
+            margin-bottom: 1.5rem;
+            color: #d4c5b0;
+            font-size: 1.05rem;
+            line-height: 1.9;
+        }
+
+        .practice-timer {
+            text-align: center;
+            font-size: 4rem;
+            color: #f5e6d3;
+            margin: 3rem 0;
+            font-variant-numeric: tabular-nums;
+            font-weight: 300;
+            text-shadow: 0 0 40px rgba(245, 230, 211, 0.2);
+            letter-spacing: 0.1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgba(58, 48, 32, 0.6), rgba(78, 64, 44, 0.6));
+            border: 1px solid rgba(139, 110, 75, 0.4);
+            color: #e8dcc8;
+            padding: 1rem 2.2rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            letter-spacing: 0.08rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-block;
+            margin-right: 1rem;
+            margin-top: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(212, 184, 150, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            border-color: rgba(139, 110, 75, 0.6);
+            box-shadow: 0 4px 20px rgba(139, 110, 75, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .journal-entry {
+            width: 100%;
+            background: rgba(26, 20, 16, 0.6);
+            border: 1px solid rgba(139, 110, 75, 0.3);
+            color: #e8dcc8;
+            padding: 1.5rem;
+            font-family: inherit;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            min-height: 180px;
+            margin: 1.5rem 0;
+            resize: vertical;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .journal-entry:focus {
+            outline: none;
+            border-color: rgba(139, 110, 75, 0.5);
+            background: rgba(26, 20, 16, 0.8);
+            box-shadow: 0 0 20px rgba(139, 110, 75, 0.1);
+        }
+
+        .prompt {
+            background: linear-gradient(135deg, rgba(42, 32, 16, 0.6), rgba(42, 32, 16, 0.4));
+            border-left: 3px solid rgba(139, 110, 75, 0.5);
+            padding: 2rem;
+            margin: 2.5rem 0;
+            font-style: italic;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .prompt::before {
+            content: '"';
+            position: absolute;
+            top: -0.5rem;
+            left: 1rem;
+            font-size: 4rem;
+            color: rgba(139, 110, 75, 0.2);
+            font-family: Georgia, serif;
+        }
+
+        .prompt-question {
+            color: #f5e6d3;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 0.02rem;
+        }
+
+        .warning {
+            background: linear-gradient(135deg, rgba(42, 24, 16, 0.6), rgba(52, 30, 20, 0.6));
+            border: 1px solid rgba(139, 90, 60, 0.4);
+            padding: 2rem;
+            margin: 2.5rem 0;
+            color: #e8c8a8;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warning::before {
+            content: '⚠';
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            opacity: 0.2;
+        }
+
+        .threshold-gate {
+            text-align: center;
+            padding: 5rem 3rem;
+            border: 2px solid rgba(139, 110, 75, 0.3);
+            margin: 4rem 0;
+            background: linear-gradient(135deg, rgba(26, 20, 16, 0.8), rgba(34, 28, 20, 0.6));
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .threshold-gate::before {
+            content: '🜃';
+            position: absolute;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: rgba(139, 110, 75, 0.3);
+        }
+
+        .threshold-message {
+            font-size: 1.4rem;
+            color: #e8c8a8;
+            margin-bottom: 2rem;
+            font-style: italic;
+            font-weight: 300;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(34, 28, 20, 0.6), rgba(42, 34, 24, 0.4));
+            border: 1px solid rgba(139, 110, 75, 0.2);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card:hover {
+            border-color: rgba(139, 110, 75, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #b8a080;
+            text-transform: uppercase;
+            letter-spacing: 0.12rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            color: #f5e6d3;
+            font-weight: 300;
+        }
+
+        .opponent-pair {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            padding: 1.8rem;
+            background: linear-gradient(135deg, rgba(34, 28, 20, 0.5), rgba(42, 34, 24, 0.3));
+            border: 1px solid rgba(139, 110, 75, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .opponent-pair:hover {
+            border-color: rgba(139, 110, 75, 0.4);
+        }
+
+        .virtue {
+            flex: 1;
+            text-align: center;
+        }
+
+        .virtue-name {
+            color: #f5e6d3;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05rem;
+        }
+
+        .balance-indicator {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                rgba(139, 110, 75, 0.2),
+                rgba(139, 110, 75, 0.4),
+                rgba(139, 110, 75, 0.2));
+            margin: 0 2rem;
+            position: relative;
+        }
+
+        .balance-point {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle, #d4b896, #8b6e4b);
+            border-radius: 50%;
+            top: -5.5px;
+            transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px rgba(212, 184, 150, 0.4);
+        }
+
+        .interruption-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(26, 20, 16, 0.97), rgba(10, 8, 6, 0.99));
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .interruption-overlay.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .interruption-content {
+            max-width: 700px;
+            padding: 4rem;
+            text-align: center;
+            animation: scaleIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes scaleIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .interruption-text {
+            font-size: 1.8rem;
+            color: #f5e6d3;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+            font-weight: 300;
+            letter-spacing: 0.03rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 4rem 0 3rem;
+            margin-top: 5rem;
+            border-top: 1px solid rgba(139, 110, 75, 0.2);
+            color: #8b6e4b;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .footer::before {
+            content: '◆';
+            position: absolute;
+            top: -0.7rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0a0806;
+            padding: 0 1rem;
+            color: #8b6e4b;
+            font-size: 0.8rem;
+        }
+
+        .wisdom-quote {
+            font-style: italic;
+            color: #b8a080;
+            margin: 3rem 0;
+            padding: 2rem;
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.9;
+            position: relative;
+        }
+
+        .wisdom-quote::before,
+        .wisdom-quote::after {
+            content: '◆';
+            color: rgba(139, 110, 75, 0.3);
+            margin: 0 1rem;
+        }
+
+        /* Breathing animation for timers */
+        @keyframes breathe {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        .practice-timer.active {
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(26, 20, 16, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 110, 75, 0.3);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 110, 75, 0.5);
+        }
+
+        .practice-complete {
+            background: linear-gradient(135deg, rgba(60, 80, 50, 0.3), rgba(50, 70, 45, 0.2));
+            border-color: rgba(120, 160, 100, 0.3);
+        }
+
+        ul {
+            list-style: none;
+            line-height: 2.2;
+        }
+
+        ul li {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        ul li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #8b6e4b;
+        }
+    </style>
+</head>
+<body>
+    <div class="interruption-overlay" id="interruption">
+        <div class="interruption-content">
+            <div class="interruption-text" id="interruptionText"></div>
+            <button class="btn" onclick="closeInterruption()"><span>Return to Practice</span></button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>METAXY</h1>
+            <p class="tagline">μεταξύ · Between what is and what could be<br>Train for meaning, not comfort</p>
+            <nav class="nav">
+                <button class="nav-btn active" onclick="showSection('practices')">Ecology of Practices</button>
+                <button class="nav-btn" onclick="showSection('relevance')">Relevance Training</button>
+                <button class="nav-btn" onclick="showSection('journal')">De-Centering</button>
+                <button class="nav-btn" onclick="showSection('dialogos')">Dialogos</button>
+                <button class="nav-btn" onclick="showSection('balance')">Opponent Processing</button>
+            </nav>
+        </header>
+
+        <!-- Practices Section -->
+        <section id="practices" class="section active">
+            <div class="wisdom-quote">
+                The practiced life is not about perfection. It is about presence, participation, and the courage to see clearly.
+            </div>
+
+            <div class="practice-card">
+                <div class="practice-domain">Attention & Insight</div>
+                <h2 class="practice-title">Vipassana: Seeing Things As They Are</h2>
+                <p class="practice-instruction">
+                    Sit in stillness. Notice sensations, thoughts, emotions as they arise—
+                    like watching clouds pass through an open sky. 
+                    Mentally note each: "thinking," "feeling," "sensing." 
+                    Do not cling. Do not push away. Simply witness the flow of experience.
+                    This is not relaxation. This is training perception itself.
+                </p>
+                <div class="practice-timer" id="timer1">10:00</div>
+                <button class="btn" onclick="startTimer('timer1', 10)"><span>Begin Practice</span></button>
+            </div>
+
+            <div class="practice-card">
+                <div class="practice-domain">Compassion Cultivation</div>
+                <h2 class="practice-title">Metta: The Practice of Goodwill</h2>
+                <p class="practice-instruction">
+                    Begin with yourself: "May I be safe. May I be well. May I be at peace."
+                    Not as affirmation, but as genuine wish for your own flourishing.
+                    Extend to a loved one. Then to someone neutral—a stranger you passed today.
+                    Then, and this is the true work, to someone difficult.
+                    This is not sentimentality. It is the deliberate cultivation of agape—
+                    goodwill toward the being and becoming of all.
+                </p>
+                <div class="practice-timer" id="timer2">8:00</div>
+                <button class="btn" onclick="startTimer('timer2', 8)"><span>Begin Practice</span></button>
+            </div>
+
+            <div class="practice-card">
+                <div class="practice-domain">Embodied Awareness</div>
+                <h2 class="practice-title">Walking Meditation: Inhabiting Movement</h2>
+                <p class="practice-instruction">
+                    Walk slowly. Deliberately. Feel each foot lift, move through space, make contact.
+                    Notice the shift of weight, the texture beneath you, the air on your skin.
+                    Your body is not a vehicle for your mind—they are one continuous process.
+                    This practice reunites what our culture has divided.
+                    Walk as if the ground itself were sacred. Because it is.
+                </p>
+                <button class="btn" onclick="showThreshold('walking')"><span>Step Outside</span></button>
+            </div>
+
+            <div class="practice-card">
+                <div class="practice-domain">Contemplative Reading</div>
+                <h2 class="practice-title">Lectio Divina: Reading for Transformation</h2>
+                <p class="practice-instruction">
+                    Choose a text—Stoic, Buddhist, Christian, Neoplatonic. Not for information, but for formation.
+                    Read slowly. When a phrase arrests you, stop.
+                    Read it again. Let it settle. What does it ask of you?
+                    This is not consumption. This is encounter with wisdom across time.
+                </p>
+                <button class="btn" onclick="showReading()"><span>Begin Reading</span></button>
+            </div>
+
+            <div class="warning">
+                <strong>Remember:</strong> No practice stands alone. 
+                Wisdom emerges from the ecology—from balance across domains.
+                Attention without compassion becomes cold.
+                Compassion without discernment becomes harmful.
+                Insight without embodiment becomes abstract.
+                If you only practice what feels comfortable, you are rehearsing, not training.
+            </div>
+        </section>
+
+        <!-- Relevance Realization Section -->
+        <section id="relevance" class="section">
+            <h2 class="practice-title">Relevance Realization Training</h2>
+            <p style="margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.9;">
+                This is the intellectual heart of wisdom cultivation. 
+                These prompts train your capacity to shift what matters—
+                to see the world differently, and thus to inhabit it differently.
+                This is not therapy. This is psycho-technology.
+            </p>
+
+            <div class="prompt">
+                <div class="prompt-question">What feels urgent right now?</div>
+                <p style="font-size: 0.95rem; color: #b8a080; margin-top: 0.5rem; font-style: normal;">
+                    Name it honestly. What dominates your attention?
+                </p>
+                <textarea class="journal-entry" id="urgency" placeholder="Write without censoring..."></textarea>
+            </div>
+
+            <div class="prompt">
+                <div class="prompt-question">What are you ignoring to preserve that urgency?</div>
+                <p style="font-size: 0.95rem; color: #b8a080; margin-top: 0.5rem; font-style: normal;">
+                    This is where the real work begins. What stays in the periphery of your awareness?
+                </p>
+                <textarea class="journal-entry" id="ignoring" placeholder="Be ruthlessly honest with yourself..."></textarea>
+            </div>
+
+            <div class="prompt">
+                <div class="prompt-question">Zoom out: In five years, what will you wish you had noticed today?</div>
+                <p style="font-size: 0.95rem; color: #b8a080; margin-top: 0.5rem; font-style: normal;">
+                    Shift your temporal frame. What becomes visible from a distance that is invisible up close?
+                </p>
+                <textarea class="journal-entry" id="fiveyears" placeholder="Look back from the future..."></textarea>
+            </div>
+
+            <div class="prompt">
+                <div class="prompt-question">Zoom in: What sensation in your body right now are you dismissing?</div>
+                <p style="font-size: 0.95rem; color: #b8a080; margin-top: 0.5rem; font-style: normal;">
+                    Before interpretation, there is perception. What is your body trying to tell you?
+                </p>
+                <textarea class="journal-entry" id="sensation" placeholder="Feel first, explain later..."></textarea>
+            </div>
+
+            <button class="btn" onclick="saveRelevanceWork()"><span>Complete Training</span></button>
+
+            <div class="wisdom-quote" style="margin-top: 3rem;">
+                The meaning crisis is not a lack of information. It is a lack of participatory knowing—
+                of direct, embodied engagement with what is real and what matters.
+            </div>
+        </section>
+
+        <!-- De-Centering Journal Section -->
+        <section id="journal" class="section">
+            <h2 class="practice-title">De-Centering Journal</h2>
+            <p style="margin-bottom: 2.5rem; font-size: 1.1rem; line-height: 1.9;">
+                Anti-ego journaling. The goal is not emotional expression or catharsis,
+                but flexibility of perspective—the capacity to see yourself as you would see another.
+                This practice reverses Solomon's Paradox: we are wiser about others than ourselves.
+            </p>
+
+            <div class="practice-card">
+                <h3 class="practice-domain">First-Person Account</h3>
+                <p class="practice-instruction">
+                    Describe your current challenge or situation exactly as you experience it.
+                    Write from the center of your perspective. Use "I."
+                </p>
+                <textarea class="journal-entry" id="firstPerson" placeholder="I am struggling with..."></textarea>
+            </div>
+
+            <div class="practice-card">
+                <h3 class="practice-domain">Third-Person Reframing</h3>
+                <p class="practice-instruction">
+                    Now describe the same situation as if observing a friend you care about deeply.
+                    Use their name, or "they." Notice what changes when you step outside yourself.
+                </p>
+                <textarea class="journal-entry" id="thirdPerson" placeholder="They are facing a situation where..."></textarea>
+            </div>
+
+            <div class="practice-card">
+                <h3 class="practice-domain">Wisdom for a Friend</h3>
+                <p class="practice-instruction">
+                    What would you tell this friend? What do you see that they cannot see from within?
+                    Speak to them with the wisdom you cannot yet access for yourself.
+                </p>
+                <textarea class="journal-entry" id="advice" placeholder="I would gently remind them that..."></textarea>
+            </div>
+
+            <div class="prompt">
+                <div class="prompt-question">What did you notice when you shifted perspective?</div>
+                <p style="font-size: 0.95rem; color: #b8a080; margin-top: 0.5rem; font-style: normal;">
+                    The shift itself is the practice. What became visible? What softened? What clarified?
+                </p>
+            </div>
+
+            <button class="btn" onclick="saveJournal()"><span>Save Entry</span></button>
+
+            <div class="wisdom-quote" style="margin-top: 3rem;">
+                Wisdom is not having the right answers. It is having the right relationship to your own perspective—
+                knowing when to inhabit it fully, and when to step outside it entirely.
+            </div>
+        </section>
+
+        <!-- Dialogos Section -->
+        <section id="dialogos" class="section">
+            <h2 class="practice-title">Dialogos: Shared Seeking</h2>
+            <p style="margin-bottom: 2.5rem; font-size: 1.1rem; line-height: 1.9;">
+                Not debate. Not therapy. Not intellectual performance.
+                Dialogos is the practice of thinking together—
+                of reciprocal insight and shared flow.
+                It is how wisdom becomes communal rather than solitary.
+            </p>
+
+            <div class="threshold-gate">
+                <div class="threshold-message">
+                    You are not yet ready for Dialogos.
+                </div>
+                <p style="color: #b8a080; margin-bottom: 2.5rem; font-size: 1.05rem; line-height: 1.8;">
+                    This threshold exists not to exclude, but to protect.<br>
+                    Dialogue without individual practice becomes ideology, performance, or group narcissism.<br>
+                    Complete seven days of solitary practice first. Build your capacity to listen.
+                </p>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Days Practiced</div>
+                        <div class="stat-value">3</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Perspective Shifts</div>
+                        <div class="stat-value">2</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Days Required</div>
+                        <div class="stat-value">7</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="practice-card">
+                <h3 class="practice-domain">The Nature of Dialogos</h3>
+                <p class="practice-instruction" style="margin-bottom: 1.5rem;">
+                    When Socrates practiced dialogue, he sought not to win but to midwife truth.
+                    When you enter Dialogos, you enter a sacred space where:
+                </p>
+                <ul>
+                    <li>The goal is shared insight, not individual victory</li>
+                    <li>Questions matter more than answers</li>
+                    <li>Silence carries as much meaning as speech</li>
+                    <li>Your identity is held lightly enough to be changed by what you hear</li>
+                    <li>The conversation is wiser than any single participant</li>
+                </ul>
+            </div>
+
+            <div class="practice-card">
+                <h3 class="practice-domain">Principles of Practice</h3>
+                <p style="margin-bottom: 1.5rem; line-height: 1.9;">
+                    These are not rules to follow mechanically, but sensitivities to cultivate:
+                </p>
+                <ul>
+                    <li>Listen to understand the world the other inhabits, not to formulate your response</li>
+                    <li>Speak from genuine curiosity and openness, not from certainty</li>
+                    <li>Notice when you are defending your identity rather than seeking truth</li>
+                    <li>Allow space for not-knowing. "I don't know" is often the beginning of wisdom</li>
+                    <li>Hold your views firmly enough to articulate them, loosely enough to revise them</li>
+                    <li>Remember: the collective intelligence of the group exceeds your individual cleverness</li>
+                </ul>
+            </div>
+
+            <div class="warning">
+                If wisdom is not trained between people, it decays into ideology or narcissism.
+                But dialogue without individual preparation is just sophisticated noise.
+                The threshold exists because genuine dialogue requires individual transformation first.
+            </div>
+        </section>
+
+        <!-- Opponent Processing Section -->
+        <section id="balance" class="section">
+            <h2 class="practice-title">Opponent Processing</h2>
+            <p style="margin-bottom: 2.5rem; font-size: 1.1rem; line-height: 1.9;">
+                Wisdom lives at the creative tension between opposites, not at the extremes.
+                Every virtue, when unopposed, becomes a vice.
+                Courage without caution becomes recklessness.
+                Caution without courage becomes cowardice.
+                This practice trains you to hold both sides simultaneously.
+            </p>
+
+            <div class="opponent-pair">
+                <div class="virtue">
+                    <div class="virtue-name">Courage</div>
+                </div>
+                <div class="balance-indicator">
+                    <div class="balance-point" style="left: 45%;"></div>
+                </div>
+                <div class="virtue">
+                    <div class="virtue-name">Caution</div>
+                </div>
+            </div>
+
+            <div class="opponent-pair">
+                <div class="virtue">
+                    <div class="virtue-name">Openness</div>
+                </div>
+                <div class="balance-indicator">
+                    <div class="balance-point" style="left: 35%;"></div>
+                </div>
+                <div class="virtue">
+                    <div class="virtue-name">Discernment</div>
+                </div>
+            </div>
+
+            <div class="opponent-pair">
+                <div class="virtue">
+                    <div class="virtue-name">Compassion</div>
+                </div>
+                <div class="balance-indicator">
+                    <div class="balance-point" style="left: 55%;"></div>
+                </div>
+                <div class="virtue">
+                    <div class="virtue-name">Truth-Telling</div>
+                </div>
+            </div>
+
+            <div class="opponent-pair">
+                <div class="virtue">
+                    <div class="virtue-name">Solitude</div>
+                </div>
+                <div class="balance-indicator">
+                    <div class="balance-point" style="left: 60%;"></div>
+                </div>
+                <div class="virtue">
+                    <div class="virtue-name">Community</div>
+                </div>
+            </div>
+
+            <div class="opponent-pair">
+                <div class="virtue">
+                    <div class="virtue-name">Discipline</div>
+                </div>
+                <div class="balance-indicator">
+                    <div class="balance-point" style="left: 50%;"></div>
+                </div>
+                <div class="virtue">
+                    <div class="virtue-name">Spontaneity</div>
+                </div>
+            </div>
+
+            <div class="opponent-pair">
+                <div class="virtue">
+                    <div class="virtue-name">Humility</div>
+                </div>
+                <div class="balance-indicator">
+                    <div class="balance-point" style="left: 40%;"></div>
+                </div>
+                <div class="virtue">
+                    <div class="virtue-name">Confidence</div>
+                </div>
+            </div>
+
+            <div class="prompt" style="margin-top: 3rem;">
+                <div class="prompt-question">Which virtue are you overusing right now?</div>
+                <p style="font-size: 0.95rem; color: #b8a080; margin-top: 0.5rem; font-style: normal;">
+                    The shadow of every strength is a weakness. Every virtue carried to an extreme becomes destructive.
+                    What is your current imbalance costing you? What is it costing those around you?
+                </p>
+                <textarea class="journal-entry" placeholder="Honest self-assessment without self-judgment..."></textarea>
+            </div>
+
+            <div class="warning">
+                <strong>Current Pattern:</strong> You are overusing solitude. 
+                Your individual practice is strong, but wisdom without dialogue risks becoming abstract or ideological.
+                Consider seeking genuine conversation this week—not to teach, but to be changed.
+            </div>
+
+            <div class="wisdom-quote" style="margin-top: 3rem;">
+                The Middle Way is not compromise. It is the dynamic balance between opposites—
+                the capacity to hold both truths simultaneously and to know which is called for in this moment.
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p style="font-size: 1rem; margin-bottom: 1rem;">Metaxy · μεταξύ</p>
+            <p style="color: #6a5a40; line-height: 1.8;">
+                From insight to participation · From spectator to participant in meaning
+            </p>
+            <p style="margin-top: 2rem; font-size: 0.8rem; line-height: 1.8; max-width: 600px; margin-left: auto; margin-right: auto;">
+                This is not an app designed for comfort or convenience.<br>
+                It is a training environment for those who seek transformation over consolation,<br>
+                truth over affirmation, wisdom over wellness.<br>
+                If you are here, you are ready for the work.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        let activeTimers = {};
+        let interruptionTimeout;
+        let pageLoadTime = Date.now();
+        let practiceCount = 0;
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'relevance') {
+                scheduleInterruption();
+            } else {
+                clearTimeout(interruptionTimeout);
+            }
+        }
+
+        function startTimer(timerId, minutes) {
+            if (activeTimers[timerId]) {
+                clearInterval(activeTimers[timerId]);
+            }
+
+            let totalSeconds = minutes * 60;
+            const timerEl = document.getElementById(timerId);
+            const button = event.target;
+            const card = button.closest('.practice-card');
+            
+            button.disabled = true;
+            button.innerHTML = '<span>Practice in Progress...</span>';
+            timerEl.classList.add('active');
+
+            activeTimers[timerId] = setInterval(() => {
+                totalSeconds--;
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                timerEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+                if (totalSeconds <= 0) {
+                    clearInterval(activeTimers[timerId]);
+                    timerEl.textContent = 'Practice Complete';
+                    timerEl.classList.remove('active');
+                    button.disabled = false;
+                    button.innerHTML = '<span>Practice Again</span>';
+                    card.classList.add('practice-complete');
+                    practiceCount++;
+                    
+                    setTimeout(() => {
+                        const reflection = prompt('Practice complete.\n\nIn one sentence: What changed in your awareness?\n\n(This question matters more than the practice itself.)');
+                        if (reflection && reflection.trim()) {
+                            alert('Recorded. The practice is not the meditation—it is what you carry forward into life.');
+                        }
+                        timerEl.textContent = `${minutes}:00`;
+                        setTimeout(() => card.classList.remove('practice-complete'), 2000);
+                    }, 800);
+                }
+            }, 1000);
+        }
+
+        function scheduleInterruption() {
+            clearTimeout(interruptionTimeout);
+            
+            const delay = (3 + Math.random() * 3) * 60 * 1000;
+            
+            interruptionTimeout = setTimeout(() => {
+                showInterruption();
+            }, delay);
+        }
+
+        function showInterruption() {
+            const interruptions = [
+                "Stop reading.\n\nClose your eyes.\n\nTake three conscious breaths.\n\nWhat matters right now?",
+                "You are explaining instead of perceiving.\n\nStop. Feel your body.\n\nWhat sensation are you ignoring?",
+                "Where is this insight embodied?\n\nIf it is only in your head, it is not yet wisdom.",
+                "Are you seeking comfort—or transformation?\n\nBe honest.",
+                "This understanding means nothing without action.\n\nWhat will you do differently today?",
+                "Knowledge without practice is entertainment.\n\nStop consuming. Start training.",
+                "The meaning crisis is not solved by more information.\n\nIt is solved by different participation.\n\nHow are you participating right now?"
+            ];
+
+            const text = interruptions[Math.floor(Math.random() * interruptions.length)];
+            document.getElementById('interruptionText').textContent = text;
+            document.getElementById('interruption').classList.add('active');
+        }
+
+        function closeInterruption() {
+            document.getElementById('interruption').classList.remove('active');
+            scheduleInterruption();
+        }
+
+        function saveRelevanceWork() {
+            const urgency = document.getElementById('urgency').value.trim();
+            const ignoring = document.getElementById('ignoring').value.trim();
+            const fiveYears = document.getElementById('fiveyears').value.trim();
+            const sensation = document.getElementById('sensation').value.trim();
+
+            if (!urgency || !ignoring) {
+                alert('Incomplete work.\n\nWisdom requires honesty, not performance.\n\nAnswer at least the first two questions fully.');
+                return;
+            }
+
+            const insight = confirm(
+                'Training complete.\n\nYou have identified what you are ignoring.\n\n' +
+                'Now: choose ONE thing you were ignoring and take ONE concrete action on it today.\n\n' +
+                'Digital insight without embodied action is spiritual bypassing.\n\n' +
+                'Ready to act?'
+            );
+            
+            if (insight) {
+                const action = prompt('What is the ONE action you will take today?');
+                if (action && action.trim()) {
+                    alert(`Recorded: "${action}"\n\nThis commitment is witnessed.\n\nThe practice is in the doing, not the deciding.`);
+                }
+            }
+            
+            setTimeout(() => {
+                document.querySelectorAll('.journal-entry').forEach(el => el.value = '');
+            }, 3000);
+        }
+
+        function saveJournal() {
+            const firstPerson = document.getElementById('firstPerson').value.trim();
+            const thirdPerson = document.getElementById('thirdPerson').value.trim();
+            const advice = document.getElementById('advice').value.trim();
+
+            if (!firstPerson || !thirdPerson || !advice) {
+                alert('Complete all three perspectives.\n\nThe practice is not in the writing—it is in the shift of perspective.\n\nWhat do you see from outside that you cannot see from within?');
+                return;
+            }
+
+            const wisdom = confirm(
+                'Entry saved.\n\n' +
+                'Notice: What did you tell your friend that you have not yet told yourself?\n\n' +
+                'That gap—between the wisdom you have for others and the wisdom you withhold from yourself—\n' +
+                'that is where the work is.\n\n' +
+                'Will you take your own advice?'
+            );
+
+            if (wisdom) {
+                alert('Good. The practice continues in how you live, not in what you write.');
+            }
+            
+            setTimeout(() => {
+                document.querySelectorAll('.journal-entry').forEach(el => el.value = '');
+            }, 3000);
+        }
+
+        function showThreshold(practice) {
+            alert(
+                'This practice requires you to leave the screen.\n\n' +
+                'Step outside. Walk for at least 10 minutes.\n\n' +
+                'No headphones. No destination. Just attention.\n\n' +
+                'Feel each step. Notice the world.\n\n' +
+                'The app cannot do this for you.\n' +
+                'The practice is in the living, not the interface.'
+            );
+        }
+
+        function showReading() {
+            const texts = [
+                {
+                    title: "Marcus Aurelius, Meditations",
+                    passage: "You have power over your mind—not outside events. Realize this, and you will find strength."
+                },
+                {
+                    title: "The Dhammapada",
+                    passage: "We are what we think. All that we are arises with our thoughts. With our thoughts we make the world."
+                },
+                {
+                    title: "Plotinus, Enneads",
+                    passage: "Withdraw into yourself and look. And if you do not find yourself beautiful yet, act as does the creator of a statue."
+                },
+                {
+                    title: "Thomas Merton",
+                    passage: "The beginning of love is the will to let those we love be perfectly themselves, and not to twist them to fit our own image."
+                }
+            ];
+
+            const selected = texts[Math.floor(Math.random() * texts.length)];
+            
+            setTimeout(() => {
+                alert(`${selected.title}\n\n"${selected.passage}"\n\n\nRead this three times slowly.\n\nWhen a phrase arrests you, stop.\n\nWhat does it ask of you?`);
+            }, 100);
+        }
+
+        scheduleInterruption();
+
+        setInterval(() => {
+            const minutesOnSite = (Date.now() - pageLoadTime) / 1000 / 60;
+            if (minutesOnSite > 30 && practiceCount < 1) {
+                if (confirm(
+                    'You have been here for 30 minutes.\n\n' +
+                    'But you have not yet completed a single practice.\n\n' +
+                    'This app is not meant for consumption.\n' +
+                    'It is meant to point you toward embodied transformation.\n\n' +
+                    'Stop reading. Start practicing.\n\n' +
+                    'Close this tab and return to your life?'
+                )) {
+                    window.close();
+                }
+            } else if (minutesOnSite > 45) {
+                if (confirm(
+                    'You have been here for 45 minutes.\n\n' +
+                    'The practices are meant to be done in the world, not on the screen.\n\n' +
+                    'Take what you have learned.\n' +
+                    'Step away from the interface.\n' +
+                    'Live differently.\n\n' +
+                    'That is the practice.'
+                )) {
+                    window.close();
+                }
+            }
+        }, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
