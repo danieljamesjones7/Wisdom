@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Philosopher King's Daily Decree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #faf4e8;
+  --bg-card:      rgba(255, 250, 240, 0.94);
+  --text:         #1a1208;
+  --text-sub:     #4a3520;
+  --text-muted:   #8b7355;
+  --gold:         #8b6914;
+  --gold-light:   #c9a84c;
+  --border:       rgba(139, 105, 20, 0.18);
+  --shadow:       0 4px 40px rgba(90, 60, 10, 0.1);
+  --bg-gradient:  linear-gradient(160deg, #faf4e8 0%, #f0e2c0 60%, #f5e8cc 100%);
+}
+html.dark {
+  --bg:           #0c0e14;
+  --bg-card:      rgba(14, 18, 28, 0.96);
+  --text:         #e8dcc8;
+  --text-sub:     #c4b090;
+  --text-muted:   #7a6a50;
+  --gold:         #c9a84c;
+  --gold-light:   #e8c87c;
+  --border:       rgba(201, 168, 76, 0.16);
+  --shadow:       0 4px 50px rgba(0, 0, 0, 0.5);
+  --bg-gradient:  linear-gradient(160deg, #0c0e14 0%, #111620 60%, #0e1118 100%);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Crimson Pro', 'Palatino Linotype', Georgia, serif;
+  background: var(--bg-gradient);
+  min-height: 100vh;
+  color: var(--text);
+  transition: background 0.6s ease, color 0.5s ease;
+  overflow-x: hidden;
+}
+
+/* Subtle grain texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.8;
+}
+
+/* ── Layout ── */
+.wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 1.75rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Header ── */
+header {
+  text-align: center;
+  padding: 5rem 0 3.5rem;
+}
+
+.header-crown {
+  display: block;
+  font-size: 1.5rem;
+  letter-spacing: 0.6em;
+  color: var(--gold);
+  opacity: 0.55;
+  margin-bottom: 2rem;
+  animation: fadeDown 1s ease-out both;
+}
+
+h1 {
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-size: clamp(1.75rem, 4.5vw, 2.7rem);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.25;
+  color: var(--text);
+  animation: fadeDown 1s 0.1s ease-out both;
+}
+
+.subtitle {
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  letter-spacing: 0.025em;
+  margin-top: 0.85rem;
+  animation: fadeDown 1s 0.2s ease-out both;
+}
+
+.ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: 320px;
+  margin: 2.2rem auto;
+  animation: fadeDown 1s 0.3s ease-out both;
+}
+.ornament-rule::before,
+.ornament-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold-light), transparent);
+  opacity: 0.45;
+}
+.ornament-rule-gem {
+  color: var(--gold);
+  font-size: 0.55rem;
+  opacity: 0.65;
+  letter-spacing: 0.4em;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 3rem;
+  font-size: 0.83rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  backdrop-filter: blur(6px);
+  animation: fadeDown 1s 0.4s ease-out both;
+}
+.streak-pill .count {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* ── Controls ── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 2.5rem 0 0.5rem;
+  animation: fadeUp 1s 0.5s ease-out both;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 3rem;
+  background: var(--bg-card);
+  color: var(--text-sub);
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.22s, color 0.22s, background 0.22s, transform 0.18s, box-shadow 0.22s;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.btn:hover {
+  border-color: var(--gold-light);
+  color: var(--gold);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(139, 105, 20, 0.09);
+}
+.btn:active { transform: translateY(0); }
+.btn.on {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(139, 105, 20, 0.07);
+}
+
+/* Audio waveform */
+.wave {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.wave.active { display: flex; }
+.wave span {
+  width: 2.5px;
+  background: var(--gold);
+  border-radius: 2px;
+  animation: pulse 0.7s ease-in-out infinite alternate;
+}
+.wave span:nth-child(1) { height: 5px;  animation-delay: 0s; }
+.wave span:nth-child(2) { height: 11px; animation-delay: 0.12s; }
+.wave span:nth-child(3) { height: 8px;  animation-delay: 0.24s; }
+.wave span:nth-child(4) { height: 14px; animation-delay: 0.36s; }
+.wave span:nth-child(5) { height: 6px;  animation-delay: 0.48s; }
+
+@keyframes pulse {
+  from { transform: scaleY(0.35); opacity: 0.55; }
+  to   { transform: scaleY(1);    opacity: 1; }
+}
+
+/* ── Essay container ── */
+.essay-wrap {
+  margin: 3rem 0 2rem;
+  animation: riseIn 1.4s 0.6s ease-out both;
+}
+
+.essay-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 3.25rem 3.75rem;
+  box-shadow: var(--shadow);
+  transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
+}
+@media (max-width: 580px) {
+  .essay-card { padding: 2rem 1.5rem; }
+}
+
+/* Essay meta bar */
+.essay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 2.4rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.theme-tag {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--border);
+  padding: 0.22rem 0.8rem;
+  border-radius: 3rem;
+}
+.essay-date-label {
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.read-time {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* Section label */
+.sec-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.75;
+  margin-bottom: 0.65rem;
+  margin-top: 2rem;
+}
+.sec-label:first-child { margin-top: 0; }
+
+/* Body paragraph */
+.ep {
+  font-size: 1.13rem;
+  line-height: 1.88;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* Drop cap on opening paragraph */
+.opening-para::first-letter {
+  font-family: 'Cinzel', serif;
+  font-size: 3.4em;
+  font-weight: 700;
+  float: left;
+  line-height: 0.72;
+  margin: 0.08em 0.09em 0 0;
+  color: var(--gold);
+}
+
+/* Pull quote */
+.pull-quote {
+  margin: 2.2rem 0;
+  padding: 0.85rem 1.6rem;
+  border-left: 2px solid var(--gold-light);
+  background: rgba(139, 105, 20, 0.04);
+  border-radius: 0 2px 2px 0;
+}
+.pull-quote p {
+  font-style: italic;
+  font-size: 1.18rem;
+  line-height: 1.65;
+  color: var(--text-sub);
+}
+
+/* Ornament divider */
+.div-orn {
+  text-align: center;
+  color: var(--gold);
+  opacity: 0.3;
+  letter-spacing: 0.9em;
+  font-size: 0.75rem;
+  margin: 2.2rem 0;
+}
+
+/* Closing decree */
+.decree-box {
+  margin-top: 2.8rem;
+  padding: 1.6rem 2rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: rgba(139, 105, 20, 0.04);
+  text-align: center;
+}
+.decree-box-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.75;
+  margin-bottom: 0.8rem;
+  display: block;
+}
+.decree-box p {
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.75;
+  color: var(--text-sub);
+}
+
+/* ── Archive ── */
+.archive-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2.2rem 2.8rem;
+  margin-bottom: 2rem;
+  display: none;
+  animation: fadeUp 0.45s ease-out;
+}
+@media (max-width: 580px) {
+  .archive-wrap { padding: 1.5rem 1.25rem; }
+}
+.archive-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 1.4rem;
+  opacity: 0.8;
+}
+.arc-entry {
+  border-top: 1px solid var(--border);
+  padding: 0.9rem 0;
+}
+.arc-entry:last-child { border-bottom: 1px solid var(--border); }
+.arc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+.arc-date {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.arc-toggle {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  transition: transform 0.3s ease;
+  padding: 0.2rem;
+}
+.arc-toggle.open { transform: rotate(180deg); }
+.arc-body {
+  display: none;
+  padding-top: 0.85rem;
+}
+.arc-body.open { display: block; }
+.arc-body p {
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--text-sub);
+  margin-bottom: 0.6rem;
+}
+.arc-decree {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* ── Footer ── */
+footer {
+  text-align: center;
+  padding: 3.5rem 1rem 3rem;
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
+}
+.footer-gem {
+  display: block;
+  color: var(--gold);
+  opacity: 0.3;
+  letter-spacing: 0.5em;
+  font-size: 0.7rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  padding: 0.7rem 1.5rem;
+  border-radius: 3rem;
+  font-size: 0.88rem;
+  font-style: italic;
+  box-shadow: var(--shadow);
+  transition: transform 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.38s;
+  z-index: 1000;
+  opacity: 0;
+  white-space: nowrap;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ── Keyframes ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes refresh {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Keyboard shortcut hint */
+.kbd-hints {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  opacity: 0.6;
+  letter-spacing: 0.05em;
+  margin-top: 0.75rem;
+}
+kbd {
+  font-family: 'Crimson Pro', serif;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.05em 0.35em;
+  font-size: 0.9em;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <span class="header-crown">✦ ✦ ✦</span>
+    <h1>The Philosopher King's<br>Daily Decree</h1>
+    <p class="subtitle">A living library of sovereign thought and disciplined speech</p>
+    <div class="ornament-rule">
+      <span class="ornament-rule-gem">◆ ◆ ◆</span>
+    </div>
+    <div class="streak-pill">
+      🔥&nbsp; Practice streak: <span class="count" id="streak-count">0</span> days
+    </div>
+  </header>
+
+  <div class="controls">
+    <button class="btn" id="btn-dark" onclick="toggleDark()">
+      <span id="dark-icon">☽</span>
+      <span id="dark-label">Dark Temple</span>
+    </button>
+    <button class="btn" id="btn-audio" onclick="toggleAudio()">
+      <span id="audio-icon">♪</span>
+      <div class="wave" id="wave">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span id="audio-label">Recite Aloud</span>
+    </button>
+    <button class="btn" onclick="newDecree()">
+      <span>⚔</span> New Decree
+    </button>
+    <button class="btn" onclick="copyDecree()">
+      <span>⊕</span> Copy Text
+    </button>
+    <button class="btn" onclick="toggleArchive()">
+      <span>☰</span> Archive
+    </button>
+  </div>
+
+  <div class="kbd-hints">
+    <kbd>Space</kbd> audio &nbsp;·&nbsp; <kbd>N</kbd> new decree &nbsp;·&nbsp; <kbd>D</kbd> dark mode
+  </div>
+
+  <div class="essay-wrap">
+    <div class="essay-card" id="essay-card"><!-- filled by JS --></div>
+  </div>
+
+  <div class="archive-wrap" id="archive-wrap"><!-- filled by JS --></div>
+
+  <footer>
+    <span class="footer-gem">◆ &nbsp; ◆ &nbsp; ◆</span>
+    Return tomorrow for a new decree.
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+//  ESSAY LIBRARY
+// ════════════════════════════════════════
+const ESSAYS = {
+  discipline: {
+    theme: "Discipline",
+    quote: "The disciplined man does not resist temptation — he has so fully inhabited virtue that temptation ceases to arrive.",
+    intro: "Discipline is the architecture of self — the silent agreement you make with your future self at the precise moment when comfort whispers surrender. It is not the jailer of desire but its wise sovereign: the force that transforms raw impulse into refined action, and restless energy into directed power.",
+    sections: [
+      {
+        title: "The Architecture of Self",
+        text: "The philosopher king understands that true freedom is not the absence of constraint but the mastery of oneself within it. Every impulse denied in the service of a greater aim is not a loss but an investment — compound interest paid in character. The man who cannot govern his own appetites cannot govern anything; he is a kingdom perpetually in revolt against itself."
+      },
+      {
+        title: "The Daily Coronation",
+        text: "The practice of discipline begins before dawn, in the sacred hour when the world sleeps and you choose to rise. It continues through the small, unglamorous choices: the meal not indulged, the word withheld in anger, the task completed when every instinct cried for rest. These are your daily coronations — invisible to all, yet more consequential than any public ceremony."
+      },
+      {
+        title: "The Refinement",
+        text: "What emerges from sustained discipline is not rigidity but clarity — a mind sharp enough to perceive truth and a will strong enough to act upon it without hesitation. The disciplined man does not struggle against vice; he has so fully inhabited virtue that vice loses its address. His restraint becomes indistinguishable from his character."
+      }
+    ],
+    decree: "I am the architect of my becoming. Every hour I master is a stone laid in the foundation of my sovereignty. I do not merely resist the world — I govern myself, and the world adjusts accordingly."
+  },
+
+  wisdom: {
+    theme: "Wisdom",
+    quote: "Wisdom requires subtraction as much as addition: the willingness to unlearn, to sit with uncertainty, to say 'I do not know' with the confidence of one who knows that not-knowing is where understanding begins.",
+    intro: "Wisdom is not knowledge accumulated but knowledge distilled — what remains after the irrelevant has burned away. It is the rarest form of intelligence: not cleverness at argument or facility with information, but the capacity to perceive what is actually true and the courage to act accordingly.",
+    sections: [
+      {
+        title: "The Illusion of Knowing",
+        text: "The unwise man believes that knowing more is the same as understanding. He crowds his mind with facts as a king might crowd his treasury with coin, never asking what wealth is actually for. The philosopher king knows that wisdom requires subtraction as much as addition: the willingness to unlearn, to sit with uncertainty, to say 'I do not know' with the confidence of one who knows that not-knowing is where understanding begins."
+      },
+      {
+        title: "The Cultivation",
+        text: "Wisdom is practiced in conversation — not the kind where you wait to speak, but the kind where you actually listen. It is practiced in solitude, in the long patient hours when you interrogate your own assumptions without mercy. It is practiced in defeat, when failure strips away all illusion and leaves only what is genuinely true. The wise man treats every experience as curriculum."
+      },
+      {
+        title: "The Sovereign Mind",
+        text: "The wise sovereign does not seek to impress — he seeks to perceive clearly. His counsel is slow and careful. His decrees are few but kept. He governs with the understanding that all human action ripples outward in ways we cannot fully foresee, and so he acts with proportionate humility and deliberate care rather than the confidence of the merely clever."
+      }
+    ],
+    decree: "I will not mistake cleverness for wisdom, nor fluency for understanding. I will spend as much time questioning my certainties as I do defending them. In this discipline of mind, I find the clarity to reign with justice."
+  },
+
+  fortitude: {
+    theme: "Fortitude",
+    quote: "Fortitude is not the warrior who feels no fear — that is merely numbness. It is the sovereign who feels fear completely and chooses nobility anyway.",
+    intro: "Fortitude is not the absence of difficulty but the capacity to inhabit it without being diminished. It is the quality that transforms adversity from punishment into education — the sovereign art of meeting what is hard with what is best in oneself.",
+    sections: [
+      {
+        title: "The Nature of Trial",
+        text: "Every life that matters passes through seasons of genuine darkness. The philosopher king does not pretend otherwise. Adversity is not a deviation from the path; it is the path. The friction that wears lesser men smooth is the same friction that sharpens the sovereign into instrument. To wish for an easier road is to wish for a lesser character — and a lesser character cannot hold a worthy kingdom."
+      },
+      {
+        title: "The Daily Decision",
+        text: "The practice of fortitude is daily and undramatic. It is the decision to continue when continuation feels impossible — the moment, repeated ten thousand times across a life, when you stand at the border between retreat and advance, and you step forward. Not because you are certain of victory, but because forward is the direction of who you intend to become."
+      },
+      {
+        title: "Endurance Without Bitterness",
+        text: "Fortitude, properly understood, is not aggression — it is endurance married to purpose. The stoic knows that most suffering comes not from circumstance but from our resistance to circumstance. To endure without bitterness, to continue without resentment, to be tested without being defined by the test — this is the mark of the philosopher king."
+      }
+    ],
+    decree: "What comes against me comes to make me. I do not pray for easier trials — I build the capacity to meet harder ones with grace. My endurance is my gift to the future self who will be grateful for it."
+  },
+
+  legacy: {
+    theme: "Legacy",
+    quote: "Small men build for visibility. Great men build for eternity — planting trees in whose shade they will never sit.",
+    intro: "Legacy is the question every sovereign must answer honestly: What will remain when your name is no longer spoken? Not what you will be remembered for — but what quality of being, what genuine contribution, what thread of truth you will have woven into the vast human conversation.",
+    sections: [
+      {
+        title: "Building for Eternity",
+        text: "Small men build for visibility. Great men build for eternity. The philosopher king understands that his true power lies not in what he commands in this hour, but in what he establishes that outlasts the hour. Every institution of genuine virtue, every mind genuinely kindled, every act of mercy that creates more mercy — these are the only monuments worth building."
+      },
+      {
+        title: "The Humility of Legacy",
+        text: "The construction of legacy requires a peculiar humility: the willingness to serve a future you will not inhabit. It means planting trees in whose shade you will never sit, writing ideas that will be misunderstood in your lifetime and understood in the next, cultivating qualities in others that will only fully bloom in circumstances you cannot foresee."
+      },
+      {
+        title: "Character Transmitted",
+        text: "The deepest legacy is not achievement but character transmitted. The father who passes his courage to his children leaves more than the conqueror who passes his territories. The teacher who ignites genuine love of truth in one student lights a fire no authority can extinguish. Ask not what you will be remembered for — ask what quality of being you are sending forward into time."
+      }
+    ],
+    decree: "I build not for applause but for permanence. I invest in what is true, what is good, what will stand when the vanities have crumbled. My legacy is not what I accumulate — it is what I become, and what that becoming makes possible in others."
+  },
+
+  presence: {
+    theme: "Presence",
+    quote: "The man who is never fully where he is becomes a ghost haunting his own life — present in body, absent in being.",
+    intro: "Presence is the rarest luxury — and the only one that requires nothing to acquire. It is simply here, always available, perpetually abandoned. In an age engineered for distraction, the capacity to be fully where one is has become a radical act of sovereignty.",
+    sections: [
+      {
+        title: "The Tyranny of Absence",
+        text: "The tyranny of the distracted mind is absolute. The man who is never fully where he is becomes a ghost haunting his own life — present in body but absent in being, surrounded by people he does not truly see, living experiences that leave no real trace. The philosopher king knows that to govern a kingdom, one must first fully inhabit the room one is in."
+      },
+      {
+        title: "The Art of Refusal",
+        text: "Presence is a discipline of refusal. It requires the repeated, gentle refusal to follow the mind into its rehearsals of the future and its replaying of the past. It cultivates a quality of attention that meets what is actually here — this breath, this face, this silence — with curiosity rather than judgment, with full arrival rather than impatient passage."
+      },
+      {
+        title: "The World Disclosed",
+        text: "When presence is achieved, even momentarily, something remarkable occurs: the world ceases to be a problem to be solved and reveals itself as a reality to be engaged. Time expands. People become genuinely interesting. The ordinary discloses its extraordinary nature. This is the philosopher's secret — not transcendence of the world, but full arrival in it."
+      }
+    ],
+    decree: "I am here. Not in yesterday's wound nor tomorrow's worry — here, in this moment that will never exist again. I attend to it fully, as a king attends to what matters: with alertness, with care, with the understanding that what happens here is what matters."
+  },
+
+  order: {
+    theme: "Order",
+    quote: "Order is not imposed — it is discovered. The sovereign who forces order creates only its appearance; the one who cultivates it grows something that sustains itself in his absence.",
+    intro: "Order is not the rigid enforcement of a single pattern upon the living complexity of the world. It is the discovery and cultivation of right relationship — between thought and action, between individual and community, between the immediate and the important. The philosopher king is not its enforcer but its gardener.",
+    sections: [
+      {
+        title: "Inner Order First",
+        text: "The philosopher king begins with the order of his own mind. Not the rigid order of control, which is brittle and anxious, but the organic order of a mind that knows its values and acts from them consistently. From this inner alignment, outer order flows naturally — decisions become clearer, relationships become more honest, and work becomes more purposeful without effort."
+      },
+      {
+        title: "The Art of Proportion",
+        text: "Order in a kingdom manifests as right relationship between things: between freedom and responsibility, between individual and community, between what is immediate and what is truly important. The philosopher king holds these tensions with artistry rather than resolving them prematurely. He creates structures that serve the living — not structures the living must serve."
+      },
+      {
+        title: "Harmony Over Uniformity",
+        text: "The highest form of order is not uniformity but harmony — the way an orchestra produces beauty not despite its differences but through them. The sovereign who understands this does not crush the eccentric or the dissenting voice; he finds the arrangement in which each element plays its proper part, and the whole becomes greater than any single voice could reach alone."
+      }
+    ],
+    decree: "I tend to order not as a tyrant but as a gardener — with patience, with responsiveness, with the understanding that the best order grows rather than is installed. I begin with myself, and extend outward only as my own order deepens."
+  },
+
+  meaning: {
+    theme: "Meaning",
+    quote: "The question is not 'What is the meaning of life?' but 'What meaning will I assign to this life?' — and in that difference lies everything.",
+    intro: "Meaning is not a discovery but a creation — and the philosopher king is its primary author. It is not hidden in the world waiting to be found, but generated by the quality of one's attention, commitment, and the values one chooses to serve with the irreplaceable hours of a life.",
+    sections: [
+      {
+        title: "The Author's Responsibility",
+        text: "The existential question is not 'What is the meaning of life?' but 'What meaning will I assign to this life?' The former treats meaning as something hidden that must be found; the latter understands it as something generated by the quality of one's commitment. The sovereign does not wait for significance to arrive — he confers it, deliberately, on what he chooses to value."
+      },
+      {
+        title: "The Narrative Choice",
+        text: "Meaning is sustained by narrative. The philosopher king is always writing the story of his life — consciously or not. The question is whether he is its author or its victim. When he authors it, he can choose a narrative of growth, of service, of encounter with the genuinely difficult and beautiful. When he is its victim, he inherits whatever story circumstance imposes."
+      },
+      {
+        title: "The Relational Root",
+        text: "The deepest meanings are not private but relational. Love, truth, beauty, justice — none of these can be fully inhabited alone. The philosopher king seeks meaning not only in individual excellence but in contribution to something larger: the vast conversation across time that constitutes civilization, the communities that sustain human flourishing."
+      }
+    ],
+    decree: "I will not drift into meaninglessness by default. I choose my values deliberately, commit to them fully, and allow them to confer significance on even the smallest action. A life lived in alignment with genuine values is a meaningful life — regardless of what history remembers."
+  },
+
+  virtue: {
+    theme: "Virtue",
+    quote: "Virtue practiced in private is the only virtue that counts. All other performance is theater.",
+    intro: "Virtue practiced in private is the only virtue that counts. All other performance is theater — and the philosopher king is not an actor. He is a practitioner, formed in ten thousand small moments of choice, most of them unwitnessed, all of them consequential.",
+    sections: [
+      {
+        title: "The Private Practice",
+        text: "The philosopher king understands that virtue is not a reputation but a habit — something formed in ten thousand small moments of choice, most of them unwitnessed. The courage shown when no one will know, the honesty that costs more than silence, the generosity given so that the recipient never learns the giver — these are the building blocks of genuine character."
+      },
+      {
+        title: "Knowledge Embodied",
+        text: "The Socratic tradition held that virtue is knowledge — that the man who truly understands what is good will do it. The philosopher king synthesizes this with lived experience: he cultivates not only the understanding of virtue but the embodied habit of it, so that virtuous action becomes second nature rather than effortful calculation. He does not decide to be honest; he simply is."
+      },
+      {
+        title: "Passionate and Sovereign",
+        text: "The virtuous sovereign is not without passion — he is not a statue of restraint. He burns with love for what is true and beautiful, with anger at injustice, with grief at genuine loss. But his passions serve his values rather than command them. He is sovereign in his emotional life precisely because he is fully present in it."
+      }
+    ],
+    decree: "I do not perform virtue — I practice it. In private, in the unglamorous moments, in the decisions that cost me something real. This is the only sovereignty worth holding: the kingdom of a character built with care, maintained with discipline, and offered to the world in service."
+  }
+};
+
+const THEME_KEYS = Object.keys(ESSAYS);
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let speaking   = false;
+let darkMode   = false;
+let archiveOpen = false;
+let currentKey = null;
+
+// ════════════════════════════════════════
+//  STREAK
+// ════════════════════════════════════════
+function updateStreak() {
+  const today     = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 864e5).toDateString();
+  const last      = localStorage.getItem("pk_last") || "";
+  let streak      = Number(localStorage.getItem("pk_streak")) || 0;
+
+  if (last !== today) {
+    streak = (last === yesterday) ? streak + 1 : 1;
+    localStorage.setItem("pk_streak", streak);
+    localStorage.setItem("pk_last",   today);
+  }
+  document.getElementById("streak-count").textContent = streak;
+}
+
+// ════════════════════════════════════════
+//  ESSAY RENDER
+// ════════════════════════════════════════
+function getDailyKey() {
+  const day = Math.floor(Date.now() / 864e5);
+  return THEME_KEYS[day % THEME_KEYS.length];
+}
+
+function wordCount(essay) {
+  const all = [essay.intro, ...essay.sections.map(s => s.text), essay.decree].join(" ");
+  return all.split(/\s+/).length;
+}
+
+function renderEssay(key, animate = true) {
+  const e = ESSAYS[key];
+  currentKey = key;
+
+  const today = new Date().toLocaleDateString("en-US", {
+    weekday: "long", year: "numeric", month: "long", day: "numeric"
+  });
+  const mins = Math.ceil(wordCount(e) / 200);
+
+  const sectionsHTML = e.sections.map(s => `
+    <p class="sec-label">${s.title}</p>
+    <p class="ep">${s.text}</p>
+  `).join('\n');
+
+  const html = `
+    <div class="essay-meta">
+      <span class="theme-tag">${e.theme}</span>
+      <span class="essay-date-label">${today}</span>
+      <span class="read-time">${mins} min read</span>
+    </div>
+
+    <p class="sec-label">Opening</p>
+    <p class="ep opening-para">${e.intro}</p>
+
+    <div class="pull-quote"><p>"${e.quote}"</p></div>
+
+    <div class="div-orn">◆ &nbsp; ◆ &nbsp; ◆</div>
+
+    ${sectionsHTML}
+
+    <div class="decree-box">
+      <span class="decree-box-label">The Sovereign Decree</span>
+      <p>"${e.decree}"</p>
+    </div>
+  `;
+
+  const card = document.getElementById("essay-card");
+  if (animate) {
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "refresh 1s ease-out";
+  }
+  card.innerHTML = html;
+}
+
+// ════════════════════════════════════════
+//  ARCHIVE
+// ════════════════════════════════════════
+function pushArchive(key) {
+  const today   = new Date().toLocaleDateString();
+  let arc       = JSON.parse(localStorage.getItem("pk_archive") || "[]");
+  const existing = arc.findIndex(e => e.date === today);
+  const entry   = { date: today, key, theme: ESSAYS[key].theme };
+
+  if (existing >= 0) arc[existing] = entry;
+  else arc.unshift(entry);
+  if (arc.length > 14) arc.pop();
+
+  localStorage.setItem("pk_archive", JSON.stringify(arc));
+}
+
+function renderArchive() {
+  const arc = JSON.parse(localStorage.getItem("pk_archive") || "[]");
+  const wrap = document.getElementById("archive-wrap");
+
+  let html = `<div class="archive-title">Archive of Decrees</div>`;
+
+  if (!arc.length) {
+    html += `<p style="font-style:italic;color:var(--text-muted);font-size:.95rem">No decrees archived yet.</p>`;
+  } else {
+    arc.forEach((entry, i) => {
+      const essay = ESSAYS[entry.key];
+      if (!essay) return;
+      html += `
+        <div class="arc-entry">
+          <div class="arc-head" onclick="toggleArcEntry(${i})">
+            <span class="arc-date">${entry.date} — ${entry.theme}</span>
+            <span class="arc-toggle" id="atgl-${i}">▾</span>
+          </div>
+          <div class="arc-body" id="abdy-${i}">
+            <p>${essay.intro}</p>
+            <p class="arc-decree">"${essay.decree}"</p>
+          </div>
+        </div>`;
+    });
+  }
+
+  wrap.innerHTML = html;
+}
+
+function toggleArcEntry(i) {
+  document.getElementById(`abdy-${i}`).classList.toggle("open");
+  document.getElementById(`atgl-${i}`).classList.toggle("open");
+}
+
+// ════════════════════════════════════════
+//  CONTROLS
+// ════════════════════════════════════════
+function newDecree() {
+  const rest = THEME_KEYS.filter(k => k !== currentKey);
+  const key  = rest[Math.floor(Math.random() * rest.length)];
+  renderEssay(key);
+  pushArchive(key);
+  renderArchive();
+  if (speaking) stopAudio();
+}
+
+function toggleDark() {
+  darkMode = !darkMode;
+  document.documentElement.classList.toggle("dark", darkMode);
+  document.getElementById("dark-label").textContent = darkMode ? "Light Temple" : "Dark Temple";
+  document.getElementById("dark-icon").textContent  = darkMode ? "☀"            : "☽";
+  localStorage.setItem("pk_dark", darkMode);
+}
+
+function toggleAudio() {
+  speaking ? stopAudio() : speakEssay();
+}
+
+function speakEssay() {
+  if (!("speechSynthesis" in window)) { showToast("Speech not available in this browser."); return; }
+  const text = document.getElementById("essay-card").innerText;
+  const utt  = new SpeechSynthesisUtterance(text);
+  utt.rate   = 0.82;
+  utt.pitch  = 0.88;
+  utt.volume = 1;
+
+  // Prefer a deep, clear voice if available
+  const voices  = window.speechSynthesis.getVoices();
+  const pick    = voices.find(v => /Daniel|Alex|UK.*Male|Google UK/i.test(v.name));
+  if (pick) utt.voice = pick;
+
+  utt.onend = utt.onerror = () => { speaking = false; syncAudioUI(); };
+
+  window.speechSynthesis.speak(utt);
+  speaking = true;
+  syncAudioUI();
+}
+
+function stopAudio() {
+  window.speechSynthesis.cancel();
+  speaking = false;
+  syncAudioUI();
+}
+
+function syncAudioUI() {
+  document.getElementById("btn-audio").classList.toggle("on", speaking);
+  document.getElementById("wave").classList.toggle("active", speaking);
+  document.getElementById("audio-icon").style.display = speaking ? "none" : "inline";
+  document.getElementById("audio-label").textContent  = speaking ? "Stop Recital" : "Recite Aloud";
+}
+
+function copyDecree() {
+  const text = document.getElementById("essay-card").innerText;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast("Decree copied to scroll."))
+      .catch(() => showToast("Could not access clipboard."));
+  } else {
+    showToast("Copy not supported in this browser.");
+  }
+}
+
+function toggleArchive() {
+  archiveOpen = !archiveOpen;
+  document.getElementById("archive-wrap").style.display = archiveOpen ? "block" : "none";
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// ════════════════════════════════════════
+//  KEYBOARD
+// ════════════════════════════════════════
+document.addEventListener("keydown", e => {
+  if (["INPUT","TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.key === " ")                   { e.preventDefault(); toggleAudio(); }
+  if (e.key === "n" || e.key === "N")  newDecree();
+  if (e.key === "d" || e.key === "D")  toggleDark();
+});
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+(function init() {
+  // Restore dark mode
+  darkMode = localStorage.getItem("pk_dark") === "true";
+  if (darkMode) {
+    document.documentElement.classList.add("dark");
+    document.getElementById("dark-label").textContent = "Light Temple";
+    document.getElementById("dark-icon").textContent  = "☀";
+  }
+
+  updateStreak();
+
+  const key = getDailyKey();
+  renderEssay(key, false);
+  pushArchive(key);
+  renderArchive();
+
+  // Ensure voices are loaded for speech
+  window.speechSynthesis.getVoices();
+  if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = () => {};
+  }
+})();
+</script>
+</body>
+</html>
