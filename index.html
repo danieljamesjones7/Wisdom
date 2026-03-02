@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Living Lens</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:               #13110e;
+      --surface:          #1b1814;
+      --card:             #22201b;
+      --border:           #363028;
+      --border-mid:       #4a4238;
+      --text-primary:     #e8dfd0;
+      --text-secondary:   #9c8e7c;
+      --text-muted:       #5e5448;
+      --accent:           #c4a96a;
+      --accent-dim:       #8a7548;
+      --accent-faint:     #3d3520;
+      --radius:           8px;
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .header-wordmark {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .header-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      letter-spacing: 0.07em;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .header-btn:hover {
+      border-color: var(--border-mid);
+      color: var(--text-primary);
+    }
+
+    /* ===== LAYOUT ===== */
+    .main {
+      flex: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 2.25rem 1.5rem;
+    }
+
+    /* ===== VIEWS ===== */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ===== STEP DOTS ===== */
+    .step-dots {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2.75rem;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.4);
+    }
+
+    .dot.done {
+      background: var(--accent-dim);
+    }
+
+    /* ===== STEP PANELS ===== */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .step-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.875rem;
+    }
+
+    .step-question {
+      font-size: 1.25rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      font-weight: normal;
+      margin-bottom: 2rem;
+    }
+
+    /* ===== SELECTION GRID ===== */
+    .sel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .sel-btn {
+      padding: 1.1rem 0.875rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.975rem;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+      line-height: 1.3;
+    }
+
+    .sel-btn:hover {
+      background: var(--surface);
+      border-color: var(--border-mid);
+    }
+
+    .sel-btn.selected {
+      background: var(--accent-faint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sel-btn.full {
+      grid-column: 1 / -1;
+    }
+
+    /* ===== TEXT INPUT ===== */
+    textarea.field {
+      display: block;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.975rem;
+      line-height: 1.55;
+      padding: 0.875rem 1rem;
+      resize: vertical;
+      transition: border-color 0.2s;
+      margin-bottom: 1.25rem;
+    }
+
+    textarea.field:focus {
+      outline: none;
+      border-color: var(--accent-dim);
+    }
+
+    textarea.field::placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ===== BODY FIELDS ===== */
+    .body-field {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.75rem;
+    }
+
+    .body-field-text {
+      font-size: 0.925rem;
+      color: var(--text-secondary);
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    /* ===== TOGGLE ===== */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.28s;
+    }
+
+    .toggle-track::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 4px;
+      top: 4px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      transition: transform 0.28s, background 0.28s;
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: var(--accent-dim);
+    }
+
+    .toggle input:checked + .toggle-track::before {
+      transform: translateX(20px);
+      background: var(--accent);
+    }
+
+    /* ===== WATER COUNTER ===== */
+    .water-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .water-step {
+      width: 28px;
+      height: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--text-primary);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s, border-color 0.18s;
+      font-family: inherit;
+    }
+
+    .water-step:hover {
+      background: var(--surface);
+      border-color: var(--border-mid);
+    }
+
+    .water-num {
+      font-size: 1rem;
+      color: var(--text-primary);
+      min-width: 1.5rem;
+      text-align: center;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 0.875rem 1.5rem;
+      background: var(--accent-faint);
+      border: 1px solid var(--accent-dim);
+      border-radius: var(--radius);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s;
+      margin-top: 0.5rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--card);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      padding: 0.8rem 1.5rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-mid);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 0;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .btn-ghost:hover { color: var(--text-secondary); }
+
+    /* ===== COMPLETION VIEW ===== */
+    .completion-date {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .wisdom-card {
+      padding: 1.75rem 1.75rem 1.75rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent-dim);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .wisdom-text {
+      font-size: 1.15rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+      font-style: italic;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .sum-cell {
+      padding: 0.875rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .sum-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.375rem;
+    }
+
+    .sum-value {
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .pattern-card {
+      padding: 1.125rem 1.25rem 1.125rem 1.125rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent-dim);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .pattern-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .pattern-text {
+      font-size: 0.925rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* ===== HISTORY VIEW ===== */
+    .view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .view-title {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .spacer { width: 52px; }
+
+    .hist-item {
+      padding: 1.125rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s;
+    }
+
+    .hist-item:hover {
+      background: var(--card);
+      border-color: var(--border-mid);
+    }
+
+    .hist-date {
+      font-size: 0.7rem;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .hist-tags {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.4rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: var(--accent-faint);
+      border: 1px solid var(--accent-dim);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      line-height: 1.5;
+    }
+
+    .hist-preview {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.4;
+    }
+
+    .empty-state {
+      padding: 3.5rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.75;
+    }
+
+    /* ===== ENTRY DETAIL ===== */
+    .detail-field { margin-bottom: 1.375rem; }
+
+    .detail-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .detail-value {
+      font-size: 0.975rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .detail-value.accent { color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.75rem 0;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 460px) {
+      .main { padding: 1.75rem 1.25rem; }
+      .sel-grid { grid-template-columns: 1fr; }
+      .sel-btn.full { grid-column: 1; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .step-question { font-size: 1.1rem; }
+      .wisdom-text { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-wordmark">The Living Lens</div>
+  <button class="header-btn" id="headerBtn">History</button>
+</header>
+
+<main class="main">
+
+  <!-- ========== PRACTICE VIEW ========== -->
+  <div id="practiceView" class="view active">
+
+    <div class="step-dots">
+      <div class="dot active" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+      <div class="dot" id="d4"></div>
+    </div>
+
+    <!-- Step 1: Perceptual Mode -->
+    <div id="s1" class="step active">
+      <div class="step-label">Step 1 of 4</div>
+      <div class="step-question">How did the world appear to you today?</div>
+      <div class="sel-grid" id="modeGrid">
+        <button class="sel-btn" data-v="Clear">Clear</button>
+        <button class="sel-btn" data-v="Fragmented">Fragmented</button>
+        <button class="sel-btn" data-v="Threatening">Threatening</button>
+        <button class="sel-btn" data-v="Heavy">Heavy</button>
+        <button class="sel-btn" data-v="Meaningful">Meaningful</button>
+        <button class="sel-btn" data-v="Ordered">Ordered</button>
+        <button class="sel-btn full" data-v="Grateful">Grateful</button>
+      </div>
+      <button class="btn-primary" id="s1btn" disabled onclick="gotoStep(2)">Continue</button>
+    </div>
+
+    <!-- Step 2: Body -->
+    <div id="s2" class="step">
+      <div class="step-label">Step 2 of 4</div>
+      <div class="step-question">How did you participate bodily in the world today?</div>
+      <textarea class="field" id="nourishment" rows="2"
+        placeholder="What mostly nourished you today?"></textarea>
+      <div class="body-field">
+        <span class="body-field-text">I treated my body with care and awareness</span>
+        <label class="toggle">
+          <input type="checkbox" id="awareToggle">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+      <div class="body-field" style="margin-bottom:1.75rem;">
+        <span class="body-field-text">Glasses of water</span>
+        <div class="water-controls">
+          <button class="water-step" onclick="adjWater(-1)">&#8722;</button>
+          <span class="water-num" id="waterNum">0</span>
+          <button class="water-step" onclick="adjWater(1)">&#43;</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="gotoStep(3)">Continue</button>
+    </div>
+
+    <!-- Step 3: Meaning Question -->
+    <div id="s3" class="step">
+      <div class="step-label">Step 3 of 4 &mdash; Name what mattered.</div>
+      <div class="step-question" id="dailyQ"></div>
+      <textarea class="field" id="reflection" rows="4"
+        placeholder="Write what comes."></textarea>
+      <button class="btn-primary" onclick="gotoStep(4)">Continue</button>
+    </div>
+
+    <!-- Step 4: Virtue -->
+    <div id="s4" class="step">
+      <div class="step-label">Step 4 of 4</div>
+      <div class="step-question">Which virtue shaped your seeing today?</div>
+      <div class="sel-grid" id="virtueGrid">
+        <button class="sel-btn" data-v="Courage">Courage</button>
+        <button class="sel-btn" data-v="Truth">Truth</button>
+        <button class="sel-btn" data-v="Patience">Patience</button>
+        <button class="sel-btn" data-v="Discipline">Discipline</button>
+        <button class="sel-btn" data-v="Gratitude">Gratitude</button>
+        <button class="sel-btn" data-v="Humility">Humility</button>
+        <button class="sel-btn full" data-v="Love">Love</button>
+      </div>
+      <button class="btn-primary" id="s4btn" disabled onclick="completePractice()">
+        Complete the Practice
+      </button>
+    </div>
+
+  </div><!-- /practiceView -->
+
+  <!-- ========== COMPLETION VIEW ========== -->
+  <div id="completionView" class="view">
+    <div class="completion-date" id="compDate"></div>
+    <div class="wisdom-card">
+      <div class="wisdom-text" id="wisdomText"></div>
+    </div>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="pattern-card" id="patternCard" style="display:none;">
+      <div class="pattern-label">Pattern</div>
+      <div class="pattern-text" id="patternText"></div>
+    </div>
+    <button class="btn-secondary" onclick="showHistory()">View Practice History</button>
+  </div>
+
+  <!-- ========== HISTORY VIEW ========== -->
+  <div id="historyView" class="view">
+    <div class="view-header">
+      <button class="btn-ghost" id="histBack">&#8592; Back</button>
+      <div class="view-title">Practice History</div>
+      <div class="spacer"></div>
+    </div>
+    <div id="histList"></div>
+  </div>
+
+  <!-- ========== ENTRY DETAIL VIEW ========== -->
+  <div id="detailView" class="view">
+    <div class="view-header">
+      <button class="btn-ghost" onclick="showHistory()">&#8592; History</button>
+      <div class="view-title">Entry</div>
+      <div class="spacer"></div>
+    </div>
+    <div id="detailContent"></div>
+  </div>
+
+</main>
+
+<script>
+  'use strict';
+
+  /* ===== STATE ===== */
+  const S = { mode: null, virtue: null, water: 0 };
+
+  /* ===== CONSTANTS ===== */
+  const QUESTIONS = [
+    'What drew your attention today?',
+    'What did you avoid noticing?',
+    'What demanded responsibility from you?',
+    'What revealed value today?',
+    'Where did you resist reality?',
+    'What invited gratitude?'
+  ];
+
+  const WISDOM = {
+    mode: {
+      Clear: [
+        'Clarity is not the absence of complexity. It is the capacity to hold it steadily.',
+        'A clear day is a gift. What you did with it is your response.',
+        'When the world resolves into clarity, notice what you still chose not to examine.'
+      ],
+      Fragmented: [
+        'To name fragmentation is already to begin integrating it.',
+        'What is scattered can be gathered. Attention is the instrument.',
+        'Fragmentation is not failure. It is an invitation to reorder.'
+      ],
+      Threatening: [
+        'What threatens reveals what you value. That knowledge is worth sitting with.',
+        'The person who perceives threat knows what they love. That is not nothing.',
+        'Threat sharpens perception. What that sharpening is directed toward matters.'
+      ],
+      Heavy: [
+        'Weight is not the enemy of wisdom. Avoidance is.',
+        'What is heavy has substance. Lightness without weight is not clarity.',
+        'A heavy day honestly carried is worth more than an easy one evaded.'
+      ],
+      Meaningful: [
+        'To perceive meaning is to participate in it. You are not a passive observer.',
+        'Meaning is not found. It is co-discovered between a person and the world.',
+        'The meaningful day leaves a mark. Track what marked you.'
+      ],
+      Ordered: [
+        'Order is not imposed on reality. It is found within it.',
+        'When things align, notice why. That knowledge accumulates over time.',
+        'An ordered day reveals what structure makes possible.'
+      ],
+      Grateful: [
+        'Gratitude reorganizes perception. It is not a feeling. It is a reorientation.',
+        'The grateful eye sees what the anxious eye misses.',
+        'To see what is actually there and be glad for it — this is not simple.'
+      ]
+    },
+    virtue: {
+      Courage: [
+        'Courage is not the absence of resistance. It is moving through it with open eyes.',
+        'What you did despite difficulty is the only courage that counts.',
+        'The courageous act is rarely loud. It is the refusal to turn away.'
+      ],
+      Truth: [
+        'What you attend to becomes what you become.',
+        'Truth is not comfortable. But it is always more useful than comfort.',
+        'To see clearly is an act of fidelity to what is real.'
+      ],
+      Patience: [
+        'Patience is an act of trust in the structure of time.',
+        'What cannot be rushed still has a pace. Patience learns to match it.',
+        'The patient person is not passive. They are precisely calibrated.'
+      ],
+      Discipline: [
+        'Discipline is care made habitual.',
+        'Structure is not a cage. It is the condition of sustained attention.',
+        'What you do consistently shapes what you perceive eventually.'
+      ],
+      Gratitude: [
+        'Gratitude is not sentiment. It is recognition of what is actually present.',
+        'The grateful eye discovers what the hurried eye cannot find.',
+        'To give thanks is to acknowledge that good things are real.'
+      ],
+      Humility: [
+        'Humility is accurate self-perception. Nothing more, nothing less.',
+        'The humble person is not diminished. They are correctly sized.',
+        'Humility opens the channels that pride closes off.'
+      ],
+      Love: [
+        'Love is the orientation that makes all other virtues possible.',
+        'To love rightly is to see rightly.',
+        'What you love shapes what you notice. Notice what you love.'
+      ]
+    },
+    question: {
+      'What drew your attention today?':
+        'Attention is a form of care. What you attend to, you are tending.',
+      'What did you avoid noticing?':
+        'Avoidance distorts meaning. What is consistently unseen grows in the dark.',
+      'What demanded responsibility from you?':
+        'Order is discovered through responsibility. Not imposed on it — discovered within it.',
+      'What revealed value today?':
+        'Value is not assigned. It is encountered through presence.',
+      'Where did you resist reality?':
+        'Resistance clarifies what you hold dear. It also clarifies what you cannot release.',
+      'What invited gratitude?':
+        'Gratitude is not a mood. It is recognition. Something was there to be seen.'
+    },
+    body: 'The body teaches the mind how to see. Care for one reorganizes the other.'
+  };
+
+  const PATTERN = {
+    mode: {
+      Threatening: v => `"${v}" has been recurring. The world has been registering as dangerous. Notice where your attention is anchored.`,
+      Fragmented:  v => `"${v}" has appeared often. Something in the structure of your days is asking to be gathered.`,
+      Heavy:       () => 'The weight has been consistent. This deserves acknowledgment before it becomes invisible.',
+      Clear:       () => 'Clarity has recurred. Notice what conditions made this possible. They are worth preserving.',
+      Grateful:    () => 'Gratitude is becoming more frequent. Perception is reorganizing. This is not nothing.',
+      Ordered:     () => 'Order has recurred. What you are doing is producing coherence. Continue.',
+      Meaningful:  () => 'Meaning has been present often. Consider what is consistently generating it.'
+    },
+    virtue: {
+      Courage:    () => 'Courage has been repeatedly chosen. Something is requiring it from you. This is worth naming directly.',
+      Gratitude:  () => 'Gratitude has been your recurring orientation. This shapes what becomes visible over time.',
+      Patience:   () => 'Patience has appeared often. You are practicing a long form of attention.',
+      Discipline: () => 'Discipline has recurred. Something is being built, even if it is not yet visible.',
+      Truth:      () => 'Truth has been your repeated choice. This is a demanding orientation. It compounds.',
+      Humility:   () => 'Humility has been chosen repeatedly. This is rarer than it appears. Do not take it for granted.',
+      Love:       () => 'Love has been your recurring orientation. Consider more precisely what it is directed toward.'
+    }
+  };
+
+  /* ===== UTILITIES ===== */
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function dayOfYear() {
+    const n = new Date();
+    const s = new Date(n.getFullYear(), 0, 0);
+    return Math.floor((n - s) / 86400000);
+  }
+
+  function fmtDate(str) {
+    const d = new Date(str + 'T00:00:00');
+    return d.toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+  }
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getEntries() {
+    try { return JSON.parse(localStorage.getItem('ll_entries') || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveEntry(e) {
+    const all = getEntries();
+    all[e.date] = e;
+    localStorage.setItem('ll_entries', JSON.stringify(all));
+  }
+
+  function getTodayEntry() {
+    return getEntries()[todayStr()] || null;
+  }
+
+  /* ===== WISDOM ENGINE ===== */
+  function generateWisdom(entry) {
+    if (!entry.aware) return WISDOM.body;
+
+    const pool = [
+      ...(WISDOM.mode[entry.mode] || []),
+      ...(WISDOM.virtue[entry.virtue] || []),
+      WISDOM.question[entry.question]
+    ].filter(Boolean);
+
+    if (!pool.length) return WISDOM.body;
+
+    const seed = parseInt(entry.date.replace(/-/g, '').slice(-6)) || 0;
+    return pool[seed % pool.length];
+  }
+
+  /* ===== PATTERN ENGINE ===== */
+  function generatePattern(entries) {
+    const list = Object.values(entries).sort((a, b) => a.date.localeCompare(b.date));
+    if (list.length < 3) return null;
+
+    const recent = list.slice(-7);
+    const mc = {}, vc = {};
+    let avoidCount = 0;
+
+    recent.forEach(e => {
+      mc[e.mode]   = (mc[e.mode] || 0) + 1;
+      vc[e.virtue] = (vc[e.virtue] || 0) + 1;
+      if (e.question && e.question.toLowerCase().includes('avoid')) avoidCount++;
+    });
+
+    const [topMode, topModeN]     = Object.entries(mc).sort((a, b) => b[1] - a[1])[0] || [];
+    const [topVirtue, topVirtueN] = Object.entries(vc).sort((a, b) => b[1] - a[1])[0] || [];
+
+    if (topMode && topModeN >= 2 && PATTERN.mode[topMode]) {
+      return PATTERN.mode[topMode](topMode);
+    }
+    if (avoidCount >= 2) {
+      return 'Avoidance has been a recurring theme. What is being consistently unseen is worth direct attention now.';
+    }
+    if (topVirtue && topVirtueN >= 2 && PATTERN.virtue[topVirtue]) {
+      return PATTERN.virtue[topVirtue](topVirtue);
+    }
+    return null;
+  }
+
+  function shouldShowPattern(entries) {
+    const n = Object.keys(entries).length;
+    return n >= 3 && n % 3 === 0;
+  }
+
+  /* ===== VIEW MANAGEMENT ===== */
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    updateHeaderBtn(id);
+  }
+
+  function updateHeaderBtn(viewId) {
+    const btn = document.getElementById('headerBtn');
+    const onHistory = (viewId === 'historyView' || viewId === 'detailView');
+    btn.textContent = onHistory ? 'Today' : 'History';
+    btn.onclick = onHistory ? navToToday : showHistory;
+  }
+
+  function navToToday() {
+    const e = getTodayEntry();
+    if (e) renderCompletion(e);
+    else showView('practiceView');
+  }
+
+  /* ===== STEP NAVIGATION ===== */
+  function gotoStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+    for (let i = 1; i <= 4; i++) {
+      const d = document.getElementById('d' + i);
+      d.className = 'dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    }
+  }
+
+  /* ===== SELECTION GRIDS ===== */
+  function initGrid(gridId, onSelect) {
+    document.getElementById(gridId).querySelectorAll('.sel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(gridId).querySelectorAll('.sel-btn')
+          .forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        onSelect(btn.dataset.v);
+      });
+    });
+  }
+
+  /* ===== WATER ===== */
+  function adjWater(d) {
+    S.water = Math.max(0, Math.min(20, S.water + d));
+    document.getElementById('waterNum').textContent = S.water;
+  }
+
+  /* ===== COMPLETE ===== */
+  function completePractice() {
+    const entry = {
+      date:        todayStr(),
+      mode:        S.mode,
+      nourishment: document.getElementById('nourishment').value.trim(),
+      aware:       document.getElementById('awareToggle').checked,
+      water:       S.water,
+      question:    document.getElementById('dailyQ').textContent,
+      reflection:  document.getElementById('reflection').value.trim(),
+      virtue:      S.virtue
+    };
+    saveEntry(entry);
+    renderCompletion(entry);
+  }
+
+  /* ===== RENDER COMPLETION ===== */
+  function renderCompletion(entry) {
+    showView('completionView');
+
+    document.getElementById('compDate').textContent = fmtDate(entry.date);
+    document.getElementById('wisdomText').textContent = generateWisdom(entry);
+
+    document.getElementById('summaryGrid').innerHTML = [
+      { l: 'Perceptual Mode', v: entry.mode },
+      { l: 'Virtue',          v: entry.virtue },
+      { l: 'Body Awareness',  v: entry.aware ? 'Practiced' : 'Not noted' },
+      { l: 'Water',           v: entry.water + (entry.water === 1 ? ' glass' : ' glasses') }
+    ].map(({ l, v }) => `
+      <div class="sum-cell">
+        <div class="sum-label">${esc(l)}</div>
+        <div class="sum-value">${esc(v)}</div>
+      </div>`).join('');
+
+    const entries = getEntries();
+    const pCard = document.getElementById('patternCard');
+
+    if (shouldShowPattern(entries)) {
+      const insight = generatePattern(entries);
+      if (insight) {
+        document.getElementById('patternText').textContent = insight;
+        pCard.style.display = 'block';
+      } else {
+        pCard.style.display = 'none';
+      }
+    } else {
+      pCard.style.display = 'none';
+    }
+  }
+
+  /* ===== HISTORY ===== */
+  function showHistory() {
+    showView('historyView');
+
+    const todayEntry = getTodayEntry();
+    document.getElementById('histBack').onclick = () => {
+      if (todayEntry) renderCompletion(todayEntry);
+      else showView('practiceView');
+    };
+
+    const entries = getEntries();
+    const list = Object.values(entries).sort((a, b) => b.date.localeCompare(a.date));
+    const el = document.getElementById('histList');
+
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">No entries yet.<br>Complete your first practice to begin.</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(e => {
+      const preview = e.reflection
+        ? `<div class="hist-preview">${esc(e.reflection.split('\n')[0])}</div>`
+        : '';
+      return `
+        <div class="hist-item" onclick="showDetail('${esc(e.date)}')">
+          <div class="hist-date">${esc(fmtDate(e.date))}</div>
+          <div class="hist-tags">
+            <span class="tag">${esc(e.mode)}</span>
+            <span class="tag">${esc(e.virtue)}</span>
+          </div>
+          ${preview}
+        </div>`;
+    }).join('');
+  }
+
+  /* ===== ENTRY DETAIL ===== */
+  function showDetail(dateStr) {
+    const entry = getEntries()[dateStr];
+    if (!entry) return;
+
+    showView('detailView');
+
+    const fields = [
+      { l: 'Date',           v: fmtDate(entry.date) },
+      { l: 'Perceptual Mode',v: entry.mode,    accent: true },
+      { l: 'Virtue',         v: entry.virtue,  accent: true },
+      { l: 'Nourishment',    v: entry.nourishment || '—' },
+      { l: 'Body Awareness', v: entry.aware ? 'Practiced with care' : 'Not noted' },
+      { l: 'Water',          v: entry.water + (entry.water === 1 ? ' glass' : ' glasses') },
+      { l: 'Question',       v: entry.question },
+      { l: 'Reflection',     v: entry.reflection || '—' }
+    ];
+
+    document.getElementById('detailContent').innerHTML =
+      fields.map(f => `
+        <div class="detail-field">
+          <div class="detail-label">${esc(f.l)}</div>
+          <div class="detail-value${f.accent ? ' accent' : ''}">${esc(f.v)}</div>
+        </div>`).join('') +
+      `<div class="divider"></div>
+       <div class="wisdom-card">
+         <div class="wisdom-text">${esc(generateWisdom(entry))}</div>
+       </div>`;
+  }
+
+  /* ===== INIT ===== */
+  function init() {
+    document.getElementById('dailyQ').textContent =
+      QUESTIONS[dayOfYear() % QUESTIONS.length];
+
+    initGrid('modeGrid', v => {
+      S.mode = v;
+      document.getElementById('s1btn').disabled = false;
+    });
+
+    initGrid('virtueGrid', v => {
+      S.virtue = v;
+      document.getElementById('s4btn').disabled = false;
+    });
+
+    updateHeaderBtn('practiceView');
+
+    const todayEntry = getTodayEntry();
+    if (todayEntry) renderCompletion(todayEntry);
+  }
+
+  init();
+</script>
+</body>
+</html>
